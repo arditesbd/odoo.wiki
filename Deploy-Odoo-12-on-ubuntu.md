@@ -55,7 +55,7 @@ Next, activate the environment with the following command:
 
 Install all required Python modules with pip3:
 
-`pip3 install wheel    \n
+`pip3 install wheel   
 pip3 install -r odoo/requirements.txt`
 
 Deactivate the environment using the following command:
