@@ -43,3 +43,79 @@ Before starting with the installation process, switch to odoo12 user:
 Start by cloning the Odoo 12 source code from the GitHub repository:
 
 `git clone https://www.github.com/odoo/odoo --depth 1 --branch 12.0 /opt/odoo12/odoo`
+
+Once the source code is downloaded, create a new Python virtual environment for the Odoo 12 installation:
+
+`cd /opt/odoo12
+python3 -m venv odoo-venv`
+
+Next, activate the environment with the following command:
+
+`source odoo-venv/bin/activate`
+
+Install all required Python modules with pip3:
+
+`pip3 install wheel
+pip3 install -r odoo/requirements.txt`
+
+Deactivate the environment using the following command:
+
+`deactivate`
+
+Create a new directory for the custom addons:
+
+`mkdir /opt/odoo12/odoo-custom-addons`
+
+Switch back to your sudo user:
+
+`exit`
+
+Next, create a configuration file, by copying the included sample configuration file:
+
+`sudo cp /opt/odoo12/odoo/debian/odoo.conf /etc/odoo12.conf`
+
+Open the file and edit it as follows:
+
+`sudo nano /etc/odoo12.conf`
+
+Paste the code:
+
+`[options]
+; This is the password that allows database operations:
+admin_passwd = my_admin_passwd
+db_host = False
+db_port = False
+db_user = odoo12
+db_password = False
+addons_path = /opt/odoo12/odoo/addons,/opt/odoo12/odoo-custom-addons` 
+
+## Create a Systemd Unit File
+To run Odoo as a service we need to create a service unit file in the /etc/systemd/system/ directory.
+
+Open your text editor and paste the following configuration:
+
+`sudo nano /etc/systemd/system/odoo12.service`
+
+Paste the code:
+
+`[Unit]
+Description=Odoo12
+Requires=postgresql.service
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+SyslogIdentifier=odoo12
+PermissionsStartOnly=true
+User=odoo12
+Group=odoo12
+ExecStart=/opt/odoo12/odoo-venv/bin/python3 /opt/odoo12/odoo/odoo-bin -c /etc/odoo12.conf
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target`
+
+Notify systemd that a new unit file exist and start the Odoo service by running:
+
+`sudo systemctl daemon-reload
+sudo systemctl start odoo12`
