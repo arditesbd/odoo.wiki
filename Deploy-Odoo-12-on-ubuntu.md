@@ -47,6 +47,7 @@ Start by cloning the Odoo 12 source code from the GitHub repository:
 Once the source code is downloaded, create a new Python virtual environment for the Odoo 12 installation:
 
 `cd /opt/odoo12
+
 python3 -m venv odoo-venv`
 
 Next, activate the environment with the following command:
@@ -56,6 +57,7 @@ Next, activate the environment with the following command:
 Install all required Python modules with pip3:
 
 `pip3 install wheel
+
 pip3 install -r odoo/requirements.txt`
 
 Deactivate the environment using the following command:
@@ -81,12 +83,19 @@ Open the file and edit it as follows:
 Paste the code:
 
 `[options]
+
 ; This is the password that allows database operations:
+
 admin_passwd = my_admin_passwd
+
 db_host = False
+
 db_port = False
+
 db_user = odoo12
+
 db_password = False
+
 addons_path = /opt/odoo12/odoo/addons,/opt/odoo12/odoo-custom-addons` 
 
 ## Create a Systemd Unit File
@@ -99,23 +108,36 @@ Open your text editor and paste the following configuration:
 Paste the code:
 
 `[Unit]
+
 Description=Odoo12
+
 Requires=postgresql.service
+
 After=network.target postgresql.service
 
 [Service]
+
 Type=simple
+
 SyslogIdentifier=odoo12
+
 PermissionsStartOnly=true
+
 User=odoo12
+
 Group=odoo12
+
 ExecStart=/opt/odoo12/odoo-venv/bin/python3 /opt/odoo12/odoo/odoo-bin -c /etc/odoo12.conf
+
 StandardOutput=journal+console
 
+
 [Install]
+
 WantedBy=multi-user.target`
 
 Notify systemd that a new unit file exist and start the Odoo service by running:
 
 `sudo systemctl daemon-reload
+
 sudo systemctl start odoo12`
